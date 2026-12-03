@@ -22,3 +22,37 @@
 3. Abre el archivo desde **Descargas** y sigue las indicaciones de Android.
 
 La búsqueda de recetas requiere conexión a Internet. Tu perfil, nevera, favoritas y registro de calorías se guardan en el dispositivo.
+
+## API de recomendaciones
+
+Las recetas las elige un modelo de recomendación que corre en un servidor, en esta dirección:
+
+**https://nutromi-api.onrender.com**
+
+- Para probarla desde el navegador, abre [/docs](https://nutromi-api.onrender.com/docs). Ahí se puede enviar una despensa de ejemplo y ver qué recetas recomienda.
+- Para comprobar que está funcionando, abre [/health](https://nutromi-api.onrender.com/health).
+- El servidor es gratuito y se duerme tras 15 minutos sin uso. La primera consulta después de eso puede tardar alrededor de un minuto; las siguientes tardan menos de un segundo.
+
+El código del modelo y de la API está en el repositorio [danielafercis9/nutromi](https://github.com/danielafercis9/nutromi).
+
+## Cuaderno del modelo
+
+[`modelo/entrenamiento_ranker.ipynb`](modelo/entrenamiento_ranker.ipynb) explica paso a paso cómo se entrenó y evaluó el modelo: los datos, las características, el entrenamiento con XGBoost (*learning to rank*), la comparación con el baseline de reglas y las conclusiones, con tablas y gráficos.
+
+**Para leerlo** no hace falta instalar nada: ábrelo aquí en GitHub. Ya incluye todos los resultados y gráficos.
+
+**Para ejecutarlo** se necesita el código del modelo:
+
+1. Clona [danielafercis9/nutromi](https://github.com/danielafercis9/nutromi) y, dentro de esa carpeta, instala las dependencias:
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\python -m pip install -r requirements.txt
+   ```
+2. Descarga el dataset de Kaggle "Food.com Recipes and Reviews" y deja `recipes.csv` y `reviews.parquet` en `data/raw/`.
+3. Genera los datos (tarda unos 15 minutos en total):
+   ```powershell
+   .venv\Scripts\python scripts/01_audit_recipes.py
+   .venv\Scripts\python scripts/02_build_catalog.py
+   .venv\Scripts\python scripts/04_build_ltr_dataset.py
+   ```
+4. Copia `entrenamiento_ranker.ipynb` a la carpeta `notebooks/` de ese repositorio, ábrelo en VS Code o Jupyter con el entorno `.venv` y ejecuta todas las celdas. El entrenamiento tarda unos 4 minutos; con `REENTRENAR = False` se carga el modelo ya entrenado.
